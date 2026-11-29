@@ -30,7 +30,7 @@ test('AI result cannot overwrite edits saved while generation is in flight',asyn
  p=await(await call('/api/pages/'+p.id)).json();assert.equal(p.notes,'保留的新笔记');assert.equal(p.expert,null);
 });
 test('missing key and unsupported image fail clearly without destroying page',async t=>{
- const {OpenAIService}=await import('../lib/ai.mjs');const {call}=await setup(t,new OpenAIService({key:''}));let p=await(await call('/api/pages',send('POST',{}))).json();p=await(await call('/api/pages/'+p.id,send('PATCH',{revision:p.revision,transcript:'讲者内容'}))).json();
+ const {DeepSeekService}=await import('../lib/ai.mjs');const {call}=await setup(t,new DeepSeekService({key:''}));let p=await(await call('/api/pages',send('POST',{}))).json();p=await(await call('/api/pages/'+p.id,send('PATCH',{revision:p.revision,transcript:'讲者内容'}))).json();
  const result=await call('/api/pages/'+p.id+'/generate/expert',send('POST',{revision:p.revision}));assert.equal(result.status,503);assert.match((await result.json()).error,/API Key/);
  const f=new FormData();f.append('revision',p.revision);f.append('file',new Blob(['<script>bad</script>'],{type:'image/png'}),'bad.png');assert.equal((await call('/api/pages/'+p.id+'/upload/image',{method:'POST',body:f})).status,400);assert.equal((await(await call('/api/pages/'+p.id)).json()).transcript,'讲者内容');
 });
