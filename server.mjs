@@ -12,6 +12,7 @@ export function createApp({dataDir=join(base,'data'),ai=new OpenAIService()}={})
  app.use(express.json({limit:'1mb'}));
  app.get('/api/status',(req,res)=>res.json({configured:Boolean(ai.key),model:ai.model,transcribeModel:ai.transcribeModel}));
  app.get('/api/pages',(req,res)=>res.json(store.list()));
+ app.post('/api/pages/reorder',(req,res)=>res.json(store.reorder(req.body.ids,req.body.expected)));
  app.post('/api/pages',(req,res)=>res.status(201).json(store.create(String(req.body.title||'未命名页面').slice(0,200))));
  app.get('/api/pages/:id',(req,res)=>res.json(store.get(req.params.id)));
  app.patch('/api/pages/:id',(req,res)=>{const patch={};for(const k of ['title','transcript','notes','questions','extra'])if(k in req.body){if(typeof req.body[k]!=='string'||req.body[k].length>60000)throw fail('文字格式错误或超过 60000 字限制');patch[k]=req.body[k];}if('explanation'in req.body){const p=store.get(req.params.id);if(!p.expert)throw fail('请先生成专家理解');if(typeof req.body.explanation!=='string'||req.body.explanation.length>60000)throw fail('讲解文字无效');patch.expert={...p.expert,explanation:req.body.explanation};}res.json(store.update(req.params.id,req.body.revision,patch));});
