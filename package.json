@@ -1,1 +1,18 @@
-{"name":"pagewise","version":"0.1.0","private":true,"type":"module","scripts":{"start":"node --env-file-if-exists=.env server.mjs","test":"node --test tests/*.test.mjs","check":"node --check server.mjs && node --check lib/ai.mjs && node --check lib/store.mjs && node --check public/app.js"},"dependencies":{"express":"^5.1.0","multer":"^2.0.2"},"engines":{"node":">=22.9"}}
+{
+  "name": "pagewise",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check server.mjs && node --check lib/ai.mjs && node --check lib/store.mjs && node --check lib/export.mjs && node --check lib/lecture-pager.mjs && node --check lib/raw.mjs && node --check lib/reading.mjs && node --check public/app.js && node --check public/materials.js && node --check public/share.js && node --check public/pick-transcript.js && node --check public/audio.js && node --check public/sidebar.js && node --check public/projects.js && node --check public/reorder.js && node --check public/generation.js && node --check public/reading.js && node --check public/reading-card.js && node --check lib/knowledge.mjs && node --check public/knowledge.js && node --check public/knowledge-markup.js && node --check public/project-gallery.js && node --check public/project-switcher.js && node --check public/shared-title.js && node --check lib/knowledge-cover.mjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "multer": "^2.0.2"
+  },
+  "engines": {
+    "node": ">=22.9"
+  }
+}

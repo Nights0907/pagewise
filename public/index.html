@@ -1,13 +1,174 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>知页 · 让理解被看见</title><link rel="stylesheet" href="/styles.css"><script type="module" src="/app.js"></script></head>
-<body><header class="topbar"><a class="brand" href="/">知页<span>PAGEWISE</span></a><span class="tagline">从一页材料，到一次真正的理解</span><button id="settings-button" class="quiet">API 设置</button></header>
-<div class="app"><aside><div class="side-heading"><h2>我的学习资料</h2><button id="new-page" class="icon-button" aria-label="新建页面">＋</button></div><label class="import-label" for="batch-images">批量导入 PPT 截图<input id="batch-images" type="file" accept="image/png,image/jpeg,image/webp" multiple></label><p class="hint">PNG / JPG / WebP · 一张图对应一页<br>PPT / PDF 请先导出为图片</p><nav id="pages" aria-label="PPT 页面"></nav><div class="side-bottom">素材保存在本机<br><span id="api-status">正在检查 API…</span></div></aside>
-<main><div id="welcome" class="welcome"><span class="eyebrow">你的知识，值得被讲清楚</span><h1>从第一张 PPT 开始。</h1><p>留下讲者的原意，也留下你的思考。<br>让 AI 梳理知识，再把它变成可以探索的讲解。</p><button id="welcome-create" class="primary">创建第一张学习页</button><div class="welcome-flow"><div><b>01</b><h3>原始素材与思考</h3><p>原图 · 录音 · 你的疑问</p></div><div><b>02</b><h3>AI 专家理解</h3><p>知识提炼 · 概念关系 · 深入解释</p></div><div><b>03</b><h3>交互式讲解</h3><p>图形探索 · 动态演示 · 分享</p></div></div></div>
-<section id="workspace" hidden><div class="page-heading"><div><p id="page-number" class="eyebrow"></p><label class="sr-only" for="page-title">本页标题</label><input id="page-title" class="title-input" maxlength="200" placeholder="为这一页起个名字"></div><div class="save-tools"><span id="save-state" class="hint">已保存</span><button id="save-page">保存修改</button></div></div>
-<nav class="tabs" aria-label="学习步骤"><button data-tab="materials" aria-pressed="true"><span>01</span> 原始素材与思考</button><button data-tab="expert" aria-pressed="false"><span>02</span> AI 专家理解</button><button data-tab="lecture" aria-pressed="false"><span>03</span> 交互式讲解</button></nav>
-<section id="materials-panel" class="panel"><div class="two-columns"><div class="stack"><div class="section-heading"><h2>PPT 原图</h2><label class="file-button" for="image-file">上传 / 替换原图<input id="image-file" type="file" accept="image/png,image/jpeg,image/webp"></label></div><div class="image-well"><img id="slide-image" alt="当前页 PPT 原图" hidden><p id="image-empty">上传这一页的截图<br><span>保留图表、结构与讲者的原始表达</span></p></div><div class="section-heading"><h2>录音原文</h2><label class="file-button" for="audio-file">上传片段<input id="audio-file" type="file" accept=".mp3,.wav,.m4a,.mp4,.webm,.ogg,.flac,.mpeg,.mpga"></label></div><p id="audio-name" class="hint">上传对应本页的录音片段，最多24MB；AI转写限120秒。</p><audio id="audio-player" controls hidden></audio><button id="transcribe">用 AI 转写录音</button><label for="transcript">原文（可直接粘贴或校正）</label><textarea id="transcript" rows="8" placeholder="讲者在这一页说了什么？"></textarea></div><div class="stack"><div class="section-heading"><h2>留下你的理解</h2><span class="pill">个人视角</span></div><label for="notes">我的思考与感触</label><textarea id="notes" rows="7" placeholder="这页让我想到什么？和自己的经验有什么联系？"></textarea><label for="questions">我的疑问</label><textarea id="questions" rows="5" placeholder="哪些概念还没理解？想让专家重点解释什么？"></textarea><label for="extra">补充素材与背景</label><textarea id="extra" rows="4" placeholder="补充文字、术语、相关背景。链接可记录，但不会自动抓取内容。"></textarea><div class="callout">原始材料与个人判断会分别交给 AI，提炼知识时标明依据。</div><button id="generate-expert" class="primary">生成 AI 专家理解</button></div></div></section>
-<section id="expert-panel" class="panel" hidden><div class="section-heading"><div><h2>理解这一页真正表达的知识</h2><p class="hint">从材料出发，梳理概念、关系与适用边界。</p></div><button id="regenerate-expert">重新提炼</button></div><p id="expert-stale" class="warning" hidden>原始材料已变化，这份理解已过期，请重新提炼。</p><div id="expert-empty" class="empty">还没有专家理解。先补充原图或录音原文，再点击生成。</div><div id="expert-content" hidden><article class="summary"><span class="eyebrow">核心命题</span><p id="expert-summary"></p></article><h3>关键概念与依据</h3><div id="concepts" class="concept-grid"></div><div class="two-columns"><section><h3>概念之间的关系</h3><ul id="relationships"></ul></section><section><h3>边界与不确定性</h3><ul id="boundaries"></ul></section></div><h3>回应你的疑问</h3><ul id="answers"></ul><label for="explanation">深入解释与应用（可编辑）</label><textarea id="explanation" rows="8"></textarea><p class="hint">你可以修正解释。修改后保存，再用这一版知识生成互动页面。</p><button id="generate-lecture" class="primary">生成交互式讲解</button></div></section>
-<section id="lecture-panel" class="panel" hidden><div class="section-heading"><div><h2>让别人也能看懂</h2><p class="hint">根据本页内容，生成适合它的图表、图形与交互。</p></div><div class="row"><button id="regenerate-lecture">重新生成</button><button id="export-lecture" class="primary">导出分享页面</button></div></div><p id="lecture-stale" class="warning" hidden>素材或专家理解已更新，请重新生成讲解后导出。</p><div id="lecture-empty" class="empty">完成 AI 专家理解后，在这里生成独立的交互式讲解。</div><iframe id="lecture-frame" title="本页交互式讲解预览" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe><p class="hint">导出为单个 HTML 文件，接收者用浏览器打开即可。请先核对讲解内容；导出内容来自专家理解，可能包含其引用的材料。</p></section>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="theme-color" content="#f4ebdc"><meta name="description" content="知页 Pagewise：把每一页原始素材与思考，变成可以探索的交互式讲解。"><title>知页 · 让理解被看见</title><link rel="icon" type="image/png" href="/branding/site-icon.png"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/workspace.css"><link rel="stylesheet" href="/knowledge.css"><script type="module" src="/app.js"></script></head>
+<body><header class="topbar"><a class="brand" href="/"><img class="brand-mark" src="/branding/site-icon.png" width="38" height="38" alt="">知页<span>PAGEWISE</span></a><div id="project-switcher" class="project-switcher"><button type="button" id="project-switch-trigger" aria-expanded="false" aria-controls="project-switch-panel"><span id="project-switch-label">切换 PPT 项目</span></button><div id="project-switch-panel" class="project-switch-panel" hidden><div id="project-switch-items"></div><div id="knowledge-history" aria-label="选择知识主题" hidden></div><button type="button" id="project-switch-manage">管理项目</button><p id="project-switch-status" role="status"></p></div></div><button type="button" id="workspace-menu" aria-haspopup="dialog" aria-controls="workspace-launcher">工作台</button><button id="settings-button" class="quiet" hidden>模型配置</button></header>
+<dialog id="workspace-launcher" aria-labelledby="launcher-title" aria-describedby="launcher-description">
+  <div class="launcher-heading"><div><h1 id="launcher-title">选择你的工作台</h1><p id="launcher-description">从演讲、书页或一个知识主题开始。</p></div><button type="button" id="launcher-close" aria-label="关闭功能选择">×</button></div>
+  <div class="launcher-grid">
+    <a class="launch-card launch-ppt" href="#ppt" autofocus><span class="launch-visual" aria-hidden="true"><span class="launch-halo"></span><span class="launch-illustration ui-illustration ui-illustration--ppt"></span></span><span class="launch-card-label"><strong>PPT</strong><span class="launch-arrow" aria-hidden="true">↗</span></span><span class="launch-description">整理演讲素材，生成互动分享</span></a>
+    <a class="launch-card launch-reading" href="#reading"><span class="launch-visual" aria-hidden="true"><span class="launch-halo"></span><span class="launch-illustration ui-illustration ui-illustration--book"></span></span><span class="launch-card-label"><strong>读书笔记</strong><span class="launch-arrow" aria-hidden="true">↗</span></span><span class="launch-description">整理书页和思考，生成分享卡片</span></a>
+    <a class="launch-card launch-knowledge" href="#knowledge"><span class="launch-visual" aria-hidden="true"><span class="launch-halo"></span><span class="launch-icon icon-knowledge"><i></i><i></i><i></i></span></span><span class="launch-card-label"><strong>知识学习</strong><span class="launch-arrow" aria-hidden="true">↗</span></span><span class="launch-description">逐个理解概念和例子，沿着问题深入</span></a>
+  </div>
+</dialog>
+<div id="ppt-app" class="app"><aside id="sidebar"><div class="side-heading"><h2>我的学习资料</h2><button id="new-page" class="icon-button" aria-label="新建页面">＋</button></div><button id="project-materials">整篇录音与讲稿</button><label class="photo-upload photo-upload-batch" for="batch-images">
+  <span class="photo-upload-copy"><span class="photo-upload-icon" aria-hidden="true"></span><strong id="batch-images-label">批量导入 PPT 截图</strong><small id="batch-images-help">点击选择多张图片 · 每张生成一页</small></span>
+  <input id="batch-images" type="file" aria-labelledby="batch-images-label" aria-describedby="batch-images-help" accept="image/png,image/jpeg,image/webp,.dng,.tif,.tiff,image/x-adobe-dng" multiple>
+</label><button id="export-share">导出分享</button><nav id="pages" aria-label="PPT 页面"></nav><button id="trash-pages" class="quiet">回收站</button><div class="side-bottom">素材保存在本机<br><span id="api-status">正在检查 API…</span></div></aside><div id="sidebar-resizer" role="separator" tabindex="0" aria-label="调整侧栏宽度" aria-orientation="vertical" aria-controls="sidebar" title="拖动调整宽度，或使用左右方向键"></div>
+<main><div id="welcome" class="welcome"><h1 id="ppt-welcome-title">开启你的 PPT 项目</h1><p>导入演讲素材，整理理解，生成互动分享。</p><button id="welcome-create" class="primary">新建学习页</button></div>
+<section id="workspace" hidden><div class="page-heading"><div><p class="eyebrow"><span id="ppt-project-name" class="ppt-project-name"></span><span id="page-number"></span></p><label class="sr-only" for="page-title">本页标题</label><input id="page-title" class="title-input" maxlength="200" placeholder="为这一页起个名字"></div><div class="save-tools"><span id="save-state" class="hint">已保存</span><button id="save-page">保存修改</button></div></div>
+<nav class="tabs" aria-label="学习步骤"><button data-tab="materials" aria-pressed="true"><span class="ui-illustration ui-illustration--materials" aria-hidden="true"></span>原始素材与思考</button><button data-tab="expert" aria-pressed="false"><span class="ui-illustration ui-illustration--expert" aria-hidden="true"></span>AI 专家理解</button><button data-tab="lecture" aria-pressed="false"><span class="ui-illustration ui-illustration--web" aria-hidden="true"></span>交互式网页</button></nav>
+<section id="materials-panel" class="panel"><div class="two-columns"><div class="stack"><div class="section-heading slide-image-heading"><h2>PPT 原图</h2><button id="replace-slide-image" type="button" hidden>更换原图</button></div>
+<input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,.dng,.tif,.tiff,image/x-adobe-dng" hidden>
+<button id="image-empty" class="photo-upload photo-upload-slide" type="button"><span class="photo-upload-copy"><span class="photo-upload-icon" aria-hidden="true"></span><strong>点击上传 PPT 原图</strong><small>PNG、JPEG、WebP、DNG 或 TIFF</small></span></button>
+<div class="slide-image-preview" id="slide-image-preview" hidden><img id="slide-image" alt="当前页 PPT 原图"></div>
+<div class="section-heading"><h2>录音原文</h2><label class="file-button" for="audio-file">上传片段<input id="audio-file" type="file" accept=".mp3,.wav,.m4a,.mp4,.webm,.ogg,.flac,.mpeg,.mpga"></label></div><p id="audio-name" class="hint">上传对应本页的录音片段，最多24MB；AI转写限120秒。</p><audio id="audio-player" controls hidden></audio><div class="row"><button id="transcribe">用 AI 转写录音</button><button id="pick-project-transcript" class="quiet">从整篇音频中选取</button></div><label for="transcript">原文（可直接粘贴或校正）</label><textarea id="transcript" rows="8" placeholder="讲者在这一页说了什么？"></textarea></div><div class="stack"><div class="section-heading"><h2>留下你的理解</h2><span class="pill">个人视角</span></div><label for="notes">我的思考与感触</label><textarea id="notes" rows="7" placeholder="这页让我想到什么？和自己的经验有什么联系？"></textarea><label for="questions">我的疑问</label><textarea id="questions" rows="5" placeholder="哪些概念还没理解？想让专家重点解释什么？"></textarea><label for="extra">补充素材与背景</label><textarea id="extra" rows="4" placeholder="补充文字、术语、相关背景。链接可记录，但不会自动抓取内容。"></textarea><div class="callout">原始材料与个人判断会分别交给 AI，提炼知识时标明依据。</div><button id="generate-expert" class="primary">生成 AI 专家理解</button></div></div></section>
+<section id="expert-panel" class="panel" hidden><div class="section-heading"><div><h2>抓住这一页最值得理解的内容</h2><p class="hint">只选 1–3 个关键点，讲透机制、取舍与实际意义。</p></div><button id="regenerate-expert">重新提炼</button></div><p id="expert-stale" class="warning" hidden>原始材料已变化，这份理解已过期，请重新提炼。</p><div id="expert-empty" class="empty">还没有专家理解。先补充原图或录音原文，再点击生成。</div><div id="expert-content" hidden><article class="summary"><span class="eyebrow">核心命题</span><p id="expert-summary"></p></article><h3>关键洞察与依据</h3><div id="concepts" class="concept-grid"></div><div class="two-columns"><section><h3>关键因果</h3><ul id="relationships"></ul></section><section><h3>边界与不确定性</h3><ul id="boundaries"></ul></section></div><h3>回应你的疑问</h3><ul id="answers"></ul><label for="explanation">深入分析与启发（可编辑）</label><textarea id="explanation" rows="8"></textarea><p class="hint">你可以修正解释。修改后保存，再用这一版知识生成交互式网页。</p><button id="generate-lecture" class="primary">生成交互式网页</button></div></section>
+<section id="lecture-panel" class="panel" hidden><div class="section-heading"><div><h2>交互式网页</h2><p class="hint">以原 PPT 内容为主，专家讲解为辅，生成可以直接操作的图解网页。</p></div><div class="row"><button id="regenerate-lecture">重新生成</button><button id="export-lecture" class="primary">导出分享页面</button></div></div><p id="lecture-stale" class="warning" hidden>素材或专家理解已更新，请重新生成讲解后导出。</p><div id="lecture-empty" class="empty">完成 AI 专家理解后，在这里生成独立的交互式网页。</div><iframe id="lecture-frame" title="本页交互式网页预览" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe><p class="hint">导出为单个 HTML 文件，接收者用浏览器打开即可。请先核对讲解内容；导出内容主要依据原 PPT，并结合录音原文和专家讲解，可能包含材料中的信息。</p></section>
 </section><div id="message" role="status" aria-live="polite"></div></main></div>
-<dialog id="settings"><form method="dialog"><div class="section-heading"><h2>DeepSeek API 设置</h2><button aria-label="关闭设置">关闭</button></div><p>密钥仅由本机服务读取，不保存到网页。</p><ol><li>在项目目录复制 <code>.env.example</code> 为 <code>.env</code>。</li><li>填写 <code>DEEPSEEK_API_KEY=你的密钥</code>。</li><li>按需修改 <code>DEEPSEEK_MODEL</code> （录音使用 DeepSeek ASR）。</li><li>重启服务后刷新页面。</li></ol><p id="settings-detail"></p><p class="hint">生成和转写会将对应材料发送至 DeepSeek，并使用你的 API 额度。</p></form></dialog>
+<div id="reading-app" class="app" hidden>
+  <aside class="reading-sidebar" aria-label="读书笔记列表">
+    <div class="side-heading"><h2>项目笔记</h2><button type="button" id="reading-new" class="icon-button" aria-label="新建读书笔记" hidden>＋</button></div>
+    <nav id="reading-list" aria-label="选择读书笔记"></nav>
+  </aside>
+  <main class="reading-main">
+    <div id="reading-status" role="status"></div>
+    <div id="reading-welcome" class="welcome"><h1 id="reading-welcome-title">读书笔记</h1><p id="reading-welcome-description">选择一本书，继续整理书页和思考。</p><button type="button" id="reading-start" class="primary">选择书籍项目</button></div>
+    <section id="reading-workspace" hidden>
+      <div class="page-heading reading-page-heading"><div><p id="reading-note-number" class="reading-note-number"></p><h1 id="reading-title">读书笔记</h1><p id="reading-book-author" class="reading-book-author"></p></div><button type="button" id="reading-save">保存修改</button></div>
+      <nav class="tabs reading-tabs" aria-label="读书笔记步骤">
+        <button type="button" data-reading-step="source" aria-controls="reading-source-panel" aria-current="step"><span class="ui-illustration ui-illustration--materials" aria-hidden="true"></span>素材与思考</button>
+        <button type="button" data-reading-step="expert" aria-controls="reading-expert-panel"><span class="ui-illustration ui-illustration--expert" aria-hidden="true"></span>AI 专家理解</button>
+        <button type="button" data-reading-step="card" aria-controls="reading-card-panel"><span class="ui-illustration ui-illustration--share" aria-hidden="true"></span>分享卡片</button>
+      </nav>
+      <section id="reading-source-panel" class="panel" aria-label="素材与思考">
+        <div class="reading-material-grid">
+          <section class="reading-material-pane" aria-labelledby="reading-source-title"><h2 id="reading-source-title">书页照片</h2>
+            <div id="reading-photo-shelf" class="reading-photo-shelf">
+              <label for="reading-photos" class="photo-upload">
+                <span class="photo-upload-copy"><span class="photo-upload-icon" aria-hidden="true"></span><strong id="reading-photos-label">上传/拖拽书本截图</strong><small id="reading-photos-help">每条笔记一张 · PNG、JPEG 或 WebP</small></span>
+                <input id="reading-photos" type="file" aria-labelledby="reading-photos-label" aria-describedby="reading-photos-help" accept="image/jpeg,image/png,image/webp">
+              </label>
+              <div id="reading-photo-list" class="reading-photos"></div>
+            </div>
+          </section>
+          <section class="reading-material-pane" aria-labelledby="reading-transcript-title"><h2 id="reading-transcript-title">原文与思考</h2>
+            <div class="reading-material-field"><label for="reading-source">原文</label><textarea id="reading-source" rows="7" maxlength="60000" placeholder="识别后请对照照片校对，也可以直接粘贴原文。"></textarea></div>
+            <div class="reading-material-field"><label for="reading-thoughts">我的思考</label><textarea id="reading-thoughts" rows="5" maxlength="12000" placeholder="这段文字让我想到什么？我同意什么，又有什么疑问？"></textarea></div>
+            <div class="reading-material-actions"><button type="button" id="reading-generate-expert" class="primary">选择风格并生成专家理解 <span aria-hidden="true">→</span></button></div>
+          </section>
+        </div>
+      </section>
+      <section id="reading-expert-panel" class="panel stack" hidden aria-labelledby="reading-expert-title">
+        <div class="reading-expert-heading"><div><span class="reading-expert-mark" aria-hidden="true"><span class="ui-illustration ui-illustration--expert"></span></span><h2 id="reading-expert-title">AI 专家理解</h2></div></div>
+        <p id="reading-expert-stale" class="warning" hidden>素材已更新，请重新生成专家理解。</p>
+        <div class="reading-expert-grid">
+          <div class="reading-expert-pane">
+            <fieldset id="reading-expert-styles" class="expert-style-picker">
+              <legend>解读风格</legend>
+              <div class="expert-style-options">
+                <div><input type="radio" name="reading-expert-style" id="reading-style-approachable" value="approachable" aria-describedby="reading-style-approachable-help"><label for="reading-style-approachable"><strong>接地气</strong><small id="reading-style-approachable-help">用日常语言和身边的例子讲透观点</small></label></div>
+                <div><input type="radio" name="reading-expert-style" id="reading-style-rigorous" value="rigorous" aria-describedby="reading-style-rigorous-help" checked><label for="reading-style-rigorous"><strong>严谨有逻辑</strong><small id="reading-style-rigorous-help">交代观点、依据和推论的边界</small></label></div>
+              </div>
+            </fieldset>
+            <div class="reading-expert-actions"><button type="button" id="reading-regenerate-expert" class="primary">生成专家理解</button></div>
+          </div>
+          <section class="reading-expert-pane" aria-labelledby="reading-expert-result-title">
+            <h3 id="reading-expert-result-title">专家解读</h3>
+            <div class="reading-expert-result"><p id="reading-expert-style-used" class="reading-expert-style-used" hidden></p><p id="reading-expert-text" class="reading-expert-text"></p></div>
+            <div class="reading-expert-actions"><button type="button" id="reading-generate-card">生成分享卡片 <span aria-hidden="true">→</span></button></div>
+          </section>
+        </div>
+      </section>
+      <section id="reading-card-panel" class="panel stack" hidden aria-labelledby="reading-card-heading">
+        <div class="section-heading"><h2 id="reading-card-heading">读书分享卡片</h2><button type="button" id="reading-regenerate-card">生成分享卡片</button></div>
+        <p id="reading-card-stale" class="warning" hidden>素材或专家理解已更新。重新生成卡片可采用最新内容。</p>
+        <p id="reading-card-empty" class="hint">完成 AI 专家理解后，可以生成分享卡片。</p>
+        <div id="reading-card-content" class="reading-card-layout reading-fields" hidden>
+          <section class="reading-card-pane stack" aria-labelledby="reading-card-editor-title">
+            <h3 id="reading-card-editor-title">卡片内容</h3>
+            <label for="reading-quote">原文摘录</label><textarea id="reading-quote" rows="4" maxlength="240" aria-describedby="reading-quote-help"></textarea>
+            <p id="reading-quote-help" class="hint">摘录须是校对后原文的连续片段（最多 240 字）。</p>
+            <details><summary>从校对后的原文选取</summary><label class="sr-only" for="reading-quote-source">校对后的原文</label><textarea id="reading-quote-source" rows="5" readonly></textarea><button type="button" id="reading-use-selection">使用选中的原文</button></details>
+            <div class="reading-card-attribution-fields">
+              <div><label for="reading-card-author">卡片作者</label><input id="reading-card-author" maxlength="120"></div>
+              <div><label for="reading-card-book">卡片书名</label><input id="reading-card-book" maxlength="150"></div>
+            </div>
+            <label for="reading-insight">核心观点分享</label><textarea id="reading-insight" rows="5" maxlength="400"></textarea>
+            <div class="section-heading"><h3>卡片背景</h3></div>
+            <p id="reading-background-empty" class="card-background-empty">暂无预设背景</p>
+            <fieldset id="reading-background-picker" class="reading-backgrounds" hidden><legend class="sr-only">选择预设背景</legend><div id="reading-background-list"></div></fieldset>
+          </section>
+          <section class="reading-card-pane stack reading-preview" aria-labelledby="reading-card-preview-title"><h3 id="reading-card-preview-title">卡片预览</h3><div id="reading-preview-tilt"><canvas id="reading-preview" width="1080" height="1350" role="img" aria-label="读书分享卡片预览"></canvas></div><button type="button" id="reading-download" class="primary" aria-describedby="reading-download-help">下载 PNG</button><p id="reading-download-help" class="hint" hidden></p></section>
+        </div>
+      </section>
+    </section>
+  </main>
+</div>
+<div id="knowledge-app" class="app" hidden>
+  <aside class="knowledge-sidebar" aria-labelledby="knowledge-topics-heading">
+    <h2 id="knowledge-topics-heading">学习主题</h2>
+    <form id="knowledge-topic-form">
+      <label for="knowledge-topic">输入一个主题</label>
+      <input id="knowledge-topic" required maxlength="120" placeholder="例如：机会成本">
+      <button class="primary" type="submit">开始探索 <span aria-hidden="true">→</span></button>
+    </form>
+  </aside>
+  <main class="knowledge-main">
+    <p id="knowledge-status" role="status"></p>
+    <section id="knowledge-generating" class="knowledge-generating" aria-labelledby="knowledge-generating-title" hidden>
+      <h1 id="knowledge-generating-title" tabindex="-1">正在生成知识图</h1>
+      <p id="knowledge-generating-topic"></p>
+      <progress id="knowledge-progress" max="3" value="0" aria-label="已完成的生成步骤"></progress>
+      <ol id="knowledge-stages">
+        <li>梳理知识与讲解顺序</li>
+        <li>生成图解与交互网页</li>
+        <li>保存并打开网页</li>
+      </ol>
+      <p id="knowledge-stage-status" class="sr-only" role="status"></p>
+    </section>
+    <section id="knowledge-welcome" class="knowledge-hero">
+      <h1>知识学习</h1>
+      <p>输入一个想弄懂的主题，生成有学习顺序的讲解和交互式网页。</p>
+    </section>
+    <div id="knowledge-view"></div>
+  </main>
+</div>
+<div id="knowledge-dialogs"></div>
+<dialog id="ppt-projects" class="project-dialog ppt-dialog" aria-labelledby="ppt-projects-title">
+  <header class="project-chooser-heading"><span class="project-emblem" aria-hidden="true"></span><div><h1 id="ppt-projects-title">PPT 项目</h1><p>打开已有项目，继续整理演讲素材与分享。</p></div><button type="button" class="project-close" aria-label="关闭 PPT 项目选择" autofocus>×</button></header>
+  <div class="project-chooser-body">
+    <section class="project-pane" aria-labelledby="ppt-library-title"><h2 id="ppt-library-title">我的项目</h2><div class="project-list" id="ppt-project-list"></div></section>
+    <form id="ppt-project-create" class="project-pane project-create" aria-labelledby="ppt-create-title">
+      <h2 id="ppt-create-title">新建 PPT 项目</h2>
+      <label for="project-name">项目名称</label><input id="project-name" maxlength="80" required placeholder="例如：鸿蒙大会 · Agent 专题">
+      <button type="submit" class="primary">创建项目</button>
+    </form>
+  </div>
+  <p role="status" class="project-status" id="ppt-project-status"></p>
+</dialog>
+<dialog id="reading-books" class="project-dialog book-dialog" aria-labelledby="reading-books-title">
+  <header class="project-chooser-heading"><span class="project-emblem" aria-hidden="true"></span><div><h1 id="reading-books-title">选择书籍</h1><p>打开一本书，继续整理书页、思考与分享卡片。</p></div><button id="reading-books-close" type="button" class="project-close" aria-label="关闭书籍项目选择" autofocus>×</button></header>
+  <div class="project-chooser-body">
+    <section class="project-pane" aria-labelledby="reading-library-title"><h2 id="reading-library-title">我的书目</h2><div class="project-list" id="reading-book-projects"></div></section>
+    <form id="reading-book-create" class="project-pane project-create" aria-labelledby="reading-book-create-title">
+      <h2 id="reading-book-create-title">添加一本书</h2>
+      <label for="reading-book">书名</label><input id="reading-book" maxlength="150" required placeholder="输入书名">
+      <label for="reading-author">作者</label><input id="reading-author" maxlength="120" required placeholder="输入作者">
+      <button type="submit" class="primary">创建书籍项目</button>
+    </form>
+  </div>
+  <p role="status" class="project-status" id="reading-book-status"></p>
+</dialog>
+<dialog id="settings" aria-labelledby="settings-title"><form id="settings-form"><div class="section-heading"><h2 id="settings-title">模型配置</h2><button type="button" id="settings-close" aria-label="关闭设置">关闭</button></div><p class="hint">使用 DeepSeek API，保存后立即生效。密钥只保存在本机服务端，不回显。</p><div class="settings-fields"><label for="model-key">API Key</label><input id="model-key" type="password" autocomplete="new-password" maxlength="512" placeholder="留空保留已配置的密钥"><label for="model-name">模型名称</label><input id="model-name" required maxlength="120" autocomplete="off" placeholder="例如 deepseek-flash"></div><p id="settings-detail" class="hint"></p><p class="hint">生成和转写会将对应材料发送至 DeepSeek，并使用你的 API 额度。</p><p id="settings-message" role="status"></p><button class="primary" id="settings-save" type="submit">保存配置</button></form></dialog>
+<dialog id="knowledge-projects" class="project-dialog knowledge-project-dialog" aria-labelledby="knowledge-projects-title">
+  <header class="project-chooser-heading"><span class="project-emblem" aria-hidden="true"></span><div><h1 id="knowledge-projects-title">选择知识主题</h1><p>打开已有主题，或开始探索一个新问题。</p></div><button id="knowledge-projects-close" type="button" class="project-close" aria-label="关闭知识主题选择" autofocus>×</button></header>
+  <div class="project-chooser-body">
+    <section class="project-pane" aria-labelledby="knowledge-library-title"><h2 id="knowledge-library-title">已有主题</h2><div class="project-list" id="knowledge-project-list"></div></section>
+    <form id="knowledge-project-create" class="project-pane project-create" aria-labelledby="knowledge-create-title">
+      <h2 id="knowledge-create-title">新建知识主题</h2>
+      <label for="knowledge-project-topic">输入一个主题</label><input id="knowledge-project-topic" maxlength="120" required placeholder="例如：机会成本">
+      <button type="submit" class="primary">开始探索</button>
+    </form>
+  </div>
+  <p id="knowledge-project-status" class="project-status" role="status"></p>
+</dialog>
 </body></html>

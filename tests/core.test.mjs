@@ -25,3 +25,26 @@ test('export isolates generated HTML and does not disclose personal material',as
  const {renderExport}=await import('../lib/export.mjs');const html=renderExport({title:'标题<script>',notes:'私有笔记',transcript:'私有录音',lecture:{html:'<html><body>讲解<script>document.body.dataset.done=1</script></body></html>'}});
  assert.match(html,/sandbox="allow-scripts"/);assert.doesNotMatch(html,/allow-same-origin|私有笔记|私有录音/);assert.match(html,/default-src/);assert.match(html,/标题&lt;script&gt;/);
 });
+
+test('lecture documents inject the paginated reader before the closing body', async () => {
+ const {lectureDocument}=await import('../lib/export.mjs');
+ const html='<!doctype html><html><head></head><body><main data-lesson-book><section data-lesson-page="page-1">一</section><section data-lesson-page="page-2" hidden>二</section></main></body></html>';
+ const paged=lectureDocument(html,{scroll:true});
+ assert.match(paged,/pagewise-pager/);
+ assert.match(paged,/<\/main><style>[\s\S]*pagewise-pager[\s\S]*<\/body>/);
+ assert.doesNotMatch(paged,/overflow: hidden/);
+ assert.match(lectureDocument(html),/overflow: hidden/);
+ const bare=lectureDocument('<html><body><p>没有结尾');
+ assert.match(bare,/没有结尾<style>[\s\S]*pagewise-pager/);
+});
+test('lecture preview adds its security policy after the doctype and before generated styles', async () => {
+ const {isolatedDocument}=await import('../lib/export.mjs');
+ const document='<html lang="zh-CN"><head><style>body{color:green}</style></head><body>可见正文</body></html>';
+ for(const input of [document, '<!DOCTYPE html>\n'+document]){
+  const preview=isolatedDocument(input);
+  assert.match(preview,/^<!doctype html>\s+<html lang="zh-CN"><head><meta http-equiv="Content-Security-Policy"/);
+  assert.equal(preview.match(/<!doctype html>/gi).length,1);
+  assert.match(preview,/<style>body\{color:green\}<\/style>/);
+  assert.match(preview,/<body>可见正文<style>html, html body \{ background: #f5ede0 !important;/);
+ }
+});
