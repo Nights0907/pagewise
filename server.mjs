@@ -11,12 +11,13 @@ import {installReading} from './lib/reading.mjs';
 import {installKnowledge} from './lib/knowledge.mjs';
 import {knowledgeCoverGenerator} from './lib/knowledge-cover.mjs';
 const base=dirname(fileURLToPath(import.meta.url));
+const publicHosts=new Set(String(process.env.PUBLIC_HOSTS||'').split(',').map(host=>host.trim().toLowerCase()).filter(Boolean));
 export function createApp({dataDir=join(base,'data'),ai=new DeepSeekService(),
  coverGenerator=ai instanceof DeepSeekService ? knowledgeCoverGenerator(ai) : undefined}={}){
  const app=express(),store=new Store(dataDir);const upload=multer({storage:multer.memoryStorage(),defParamCharset:'utf8',limits:{fileSize:24*1024*1024,files:1,fields:5}});const imageUpload=multer({storage:multer.memoryStorage(),defParamCharset:'utf8',limits:{fileSize:120*1024*1024,files:1,fields:5}});app.disable('x-powered-by');
  const settingsFile=join(dataDir,'settings.json');
  if(existsSync(settingsFile)){const saved=JSON.parse(readFileSync(settingsFile,'utf8'));ai.key=saved.apiKey;ai.model=saved.model;}
- app.use((req,res,next)=>{res.set('X-Content-Type-Options','nosniff');res.set('Referrer-Policy','no-referrer');res.set('Cache-Control','no-store');const host=req.headers.host||'';if(!/^(127\.0\.0\.1|localhost):\d+$/.test(host))return res.status(403).json({error:'仅支持本机访问。'});if(req.headers.origin&&req.headers.origin!==`http://${host}`)return res.status(403).json({error:'拒绝跨来源访问。'});if(req.headers['sec-fetch-site']==='cross-site')return res.status(403).json({error:'拒绝跨站访问。'});next();});
+ app.use((req,res,next)=>{res.set('X-Content-Type-Options','nosniff');res.set('Referrer-Policy','no-referrer');res.set('Cache-Control','no-store');const host=req.headers.host||'',hostname=host.replace(/:\d+$/,'').toLowerCase();if(!/^(127\.0\.0\.1|localhost)$/.test(hostname)&&!publicHosts.has(hostname))return res.status(403).json({error:'仅支持本机或已授权的主机访问。'});if(req.headers.origin&&req.headers.origin!==`http://${host}`)return res.status(403).json({error:'拒绝跨来源访问。'});if(req.headers['sec-fetch-site']==='cross-site')return res.status(403).json({error:'拒绝跨站访问。'});next();});
  app.use(express.json({limit:'1mb'}));
  installReading(app,{dataDir,ai});
  installKnowledge(app,{dataDir,ai,coverGenerator});
@@ -86,4 +87,4 @@ export function createApp({dataDir=join(base,'data'),ai=new DeepSeekService(),
  app.use((err,req,res,next)=>{const status=err.code==='LIMIT_FILE_SIZE'?413:err.status||500;res.status(status).json({error:err.code==='LIMIT_FILE_SIZE'?'文件太大：整篇录音最多200MB，单页录音最多24MB，图片最多10MB，DNG / TIFF 原片最多120MB。':status===500?'处理失败，请检查文件内容或稍后重试。':err.message});});
  return app;
 }
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){const port=Number(process.env.PORT||4318);createApp().listen(port,'127.0.0.1',()=>console.log(`知页已启动：http://127.0.0.1:${port}`));}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){const port=Number(process.env.PORT||4318),host=process.env.HOST||'127.0.0.1';createApp().listen(port,host,()=>console.log(`知页已启动：http://${host}:${port}`));}
